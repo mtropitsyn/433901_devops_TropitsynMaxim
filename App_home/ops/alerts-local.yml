@@ -1,0 +1,8 @@
+groups:
+  - name: stand16
+    rules:
+      - alert: Stand16Unavailable
+        expr: up{job="stand16"} == 0
+        for: 15s
+        annotations:
+          summary: "Стенд перестал отвечать на запросы Prometheus"

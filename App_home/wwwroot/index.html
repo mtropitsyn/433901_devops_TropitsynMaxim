@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Стенд автономных проверок</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/stand.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="shell topbar-inner">
+            <span class="brand"><span class="brand-mark" aria-hidden="true">⌁</span> Станция 16</span>
+            <a class="header-link" href="#journal">Журнал событий ↓</a>
+        </div>
+    </header>
+    <main class="shell">
+        <header class="page-header">
+            <div>
+                <h1>Стенд автономных проверок</h1>
+                <p>Панель оператора электронного модуля</p>
+            </div>
+            <span id="status-chip" class="chip" data-state="idle">Ожидание подключения</span>
+        </header>
+
+        <div class="workspace">
+            <section class="panel control" aria-labelledby="control-title">
+                <h2 id="control-title">Управление</h2>
+                <label for="scenario">Сценарий проверки</label>
+                <select id="scenario">
+                    <option value="run">Стандартная проверка</option>
+                    <option value="fault">Проверка с ошибкой связи</option>
+                </select>
+                <div class="buttons">
+                    <button id="connect" class="primary" type="button">Подключить стенд</button>
+                    <button id="run" class="primary" type="button" disabled>Запустить проверку</button>
+                    <button id="reset" class="secondary" type="button" disabled>Сбросить состояние</button>
+                </div>
+                <p id="feedback" role="status">Для начала подключи стенд.</p>
+            </section>
+
+            <section class="panel" aria-labelledby="stages-title">
+                <h2 id="stages-title">Этапы проверки</h2>
+                <ol class="stages">
+                    <li><span class="stage-number">1</span><strong>Подключение стенда</strong><span class="stage-state">Ожидает</span></li>
+                    <li><span class="stage-number">2</span><strong>Проверка связи с модулем</strong><span class="stage-state">Ожидает</span></li>
+                    <li><span class="stage-number">3</span><strong>Формирование протокола</strong><span class="stage-state">Ожидает</span></li>
+                </ol>
+                <div class="protocol" id="protocol" data-state="idle">
+                    <span class="protocol-label">Результат проверки</span>
+                    <strong id="protocol-text">Проверка ещё не запущена</strong>
+                </div>
+            </section>
+        </div>
+
+        <section class="panel journal" id="journal" aria-labelledby="journal-title">
+            <div class="journal-heading">
+                <h2 id="journal-title">Журнал событий</h2>
+                <button id="refresh" class="secondary small" type="button">Обновить</button>
+            </div>
+            <p id="journal-error" class="error" hidden>Не удалось загрузить журнал.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Время</th><th>Действие</th><th>Статус</th><th>Сообщение</th></tr></thead>
+                    <tbody id="events"><tr><td colspan="4" class="empty">Событий пока нет.</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

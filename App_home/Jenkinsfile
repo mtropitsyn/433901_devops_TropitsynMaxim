@@ -1,0 +1,25 @@
+pipeline {
+    agent any
+    options { disableConcurrentBuilds() }
+    triggers { pollSCM('H/2 * * * *') }
+
+    stages {
+        stage('Build') {
+            steps {
+                sh 'docker compose config --quiet'
+                sh 'docker compose build web'
+            }
+        }
+        stage('Deploy') {
+            steps {
+                sh 'docker compose up -d --wait web'
+            }
+        }
+        stage('Verify') {
+            steps {
+                sh 'docker compose ps web'
+                sh 'docker compose exec -T web dotnet PracticeStand.dll --health-check'
+            }
+        }
+    }
+}

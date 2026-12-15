@@ -1,0 +1,49 @@
+name: Stand - build and smoke test
+on:
+  pull_request:
+    paths:
+      - 'App_home/**'
+      - '.github/workflows/stand-ci.yml'
+  push:
+    branches: [master, main, homework-actions]
+    paths:
+      - 'App_home/**'
+      - '.github/workflows/stand-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: App_home
+    env:
+      COMPOSE_PROJECT_NAME: standci
+      STAND_DB_PASSWORD: ${{ github.run_id }}-stand-ci-db
+      STAND_DB_ROOT_PASSWORD: ${{ github.run_id }}-stand-ci-root
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Validate Compose and build the application
+        run: |
+          docker compose -f compose.ci.yaml config --quiet
+          docker compose -f compose.ci.yaml build web
+      - name: Start containers and check journal persistence
+        run: |
+          docker compose -f compose.ci.yaml up -d --wait --wait-timeout 180
+          addr="http://$(docker compose -f compose.ci.yaml port web 8080)"
+          python3 ci/smoke.py write "$addr" "$RUNNER_TEMP/stand-events.json"
+          docker compose -f compose.ci.yaml up -d --no-deps --force-recreate --wait --wait-timeout 90 web
+          addr="http://$(docker compose -f compose.ci.yaml port web 8080)"
+          python3 ci/smoke.py verify "$addr" "$RUNNER_TEMP/stand-events.json"
+      - name: Container logs on failure
+        if: failure()
+        run: docker compose -f compose.ci.yaml logs --no-color --tail=80
+      - name: Remove isolated containers and database volume
+        if: always()
+        run: docker compose -f compose.ci.yaml down --volumes
+

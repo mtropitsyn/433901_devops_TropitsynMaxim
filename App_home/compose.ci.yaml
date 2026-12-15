@@ -1,0 +1,34 @@
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: stand16
+      MARIADB_USER: stand16
+      MARIADB_PASSWORD: ${STAND_DB_PASSWORD:?local test password required}
+      MARIADB_ROOT_PASSWORD: ${STAND_DB_ROOT_PASSWORD:?local test password required}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - ci-journal:/var/lib/mysql
+  web:
+    build: .
+    environment:
+      Journal__Host: db
+      Journal__Password: ${STAND_DB_PASSWORD:?local test password required}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - target: 8080
+        host_ip: 127.0.0.1
+    healthcheck:
+      test: ["CMD", "dotnet", "PracticeStand.dll", "--health-check"]
+      interval: 3s
+      timeout: 5s
+      retries: 25
+volumes:
+  ci-journal:
+

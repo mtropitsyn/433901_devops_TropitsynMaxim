@@ -1,0 +1,9 @@
+bin
+obj
+.git
+.env
+.env.*
+ops
+compose*.yaml
+Jenkinsfile
+*.zip

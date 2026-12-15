@@ -1,0 +1,52 @@
+{
+  "uid": "stand16",
+  "title": "Стенд автономных проверок — мониторинг",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": { "from": "now-5m", "to": "now" },
+  "templating": {
+    "list": [{
+      "name": "prometheus",
+      "label": "Источник Prometheus",
+      "type": "datasource",
+      "query": "prometheus",
+      "current": { "text": "Prometheus", "value": "stand-prometheus" }
+    }]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Доступность приложения",
+      "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "${prometheus}" },
+      "gridPos": { "x": 0, "y": 0, "w": 8, "h": 7 },
+      "targets": [{ "refId": "A", "expr": "up{job=\"stand16\"}", "instant": true }],
+      "fieldConfig": { "defaults": { "min": 0, "max": 1, "mappings": [{ "type": "value", "options": { "0": { "text": "Недоступен", "color": "red" }, "1": { "text": "Доступен", "color": "green" } } }] }, "overrides": [] }
+    },
+    {
+      "id": 2,
+      "title": "Число команд за минуту",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${prometheus}" },
+      "gridPos": { "x": 8, "y": 0, "w": 16, "h": 7 },
+      "targets": [{ "refId": "A", "expr": "sum(increase(http_server_request_duration_seconds_count{job=\"stand16\",http_route=\"/api/actions/{action}\"}[1m])) or 0 * max(up{job=\"stand16\"})", "legendFormat": "Команды" }]
+    },
+    {
+      "id": 3,
+      "title": "Среднее время ответа API",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${prometheus}" },
+      "gridPos": { "x": 0, "y": 7, "w": 14, "h": 8 },
+      "targets": [{ "refId": "A", "expr": "sum(rate(http_server_request_duration_seconds_sum{job=\"stand16\",http_route=~\"/api/.*\"}[1m])) / sum(rate(http_server_request_duration_seconds_count{job=\"stand16\",http_route=~\"/api/.*\"}[1m]))", "legendFormat": "Время ответа" }],
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] }
+    },
+    {
+      "id": 4,
+      "title": "Ошибки HTTP 5xx",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "${prometheus}" },
+      "gridPos": { "x": 14, "y": 7, "w": 10, "h": 8 },
+      "targets": [{ "refId": "A", "expr": "sum(increase(http_server_request_duration_seconds_count{job=\"stand16\",http_response_status_code=~\"5..\"}[1m])) or 0 * max(up{job=\"stand16\"})", "legendFormat": "Ошибки" }]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+name: tropitsyn16-practice-stand
+
+services:
+  web:
+    image: tropitsyn16-practice-stand:latest
+    build: .
+    environment:
+      Journal__Host: ${STAND_DB_HOST:-}
+      Journal__Password: ${STAND_DB_PASSWORD:-}
+      Kafka__BootstrapServers: ${KAFKA_BOOTSTRAP:-}
+      Kafka__Topic: ${KAFKA_TOPIC:-tropitsyn16-stand-events}
+      Kafka__GroupId: ${KAFKA_GROUP:-tropitsyn16-stand-journal}
+    ports:
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-5616}:8080"
+    healthcheck:
+      test: ["CMD", "dotnet", "PracticeStand.dll", "--health-check"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    restart: unless-stopped
+
+  db:
+    image: mariadb:11.4
+    profiles: [data]
+    environment:
+      MARIADB_DATABASE: stand16
+      MARIADB_USER: stand16
+      MARIADB_PASSWORD: ${STAND_DB_PASSWORD:-}
+      MARIADB_ROOT_PASSWORD: ${STAND_DB_ROOT_PASSWORD:-}
+    volumes:
+      - journal-data:/var/lib/mysql
+    ports:
+      - "127.0.0.1:${STAND_DB_PORT:-53326}:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${STAND_SUBNET:-10.216.56.0/28}
+
+volumes:
+  journal-data:
